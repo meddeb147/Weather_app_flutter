@@ -99,7 +99,7 @@ export default function HomeScreen() {
                   : formatDate(p.nextPeriod, locale, { weekday: 'long', day: 'numeric', month: 'long' })}
               </Heading>
               <Body soft>
-                {p.daysLate > 0 ? t('home.late', { days: number.format(p.daysLate) }) : anyDay ? t('home.nextPeriodSoon') : t(`home.confidence.${p.confidence}`)}
+                {p.daysLate > 0 ? t('home.late', { count: p.daysLate, days: number.format(p.daysLate) }) : anyDay ? t('home.nextPeriodSoon') : t(`home.confidence.${p.confidence}`)}
               </Body>
             </View>
           </Card>

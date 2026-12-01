@@ -1,5 +1,5 @@
 import { getLocales } from 'expo-localization';
-import i18n from 'i18next';
+import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import type { Language } from '@/data/types';
@@ -22,6 +22,8 @@ export function deviceLanguage(): Language {
 export function isRTL(language: string): boolean {
   return language === 'ar';
 }
+
+const i18n = createInstance();
 
 i18n.use(initReactI18next).init({
   resources: { en: { translation: en }, fr: { translation: fr }, ar: { translation: ar } },

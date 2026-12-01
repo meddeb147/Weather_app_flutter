@@ -14,9 +14,9 @@ import { PHASE_COLORS } from '@/lib/mascots';
 function Bar({ value, max, index, label }: { value: number; max: number; index: number; label: string }) {
   const h = useSharedValue(0);
   useEffect(() => {
-    h.value = withDelay(120 + index * 80, withSpring(value / max, { damping: 14, stiffness: 120 }));
+    h.set(withDelay(120 + index * 80, withSpring(value / max, { damping: 14, stiffness: 120 })));
   }, [h, value, max, index]);
-  const style = useAnimatedStyle(() => ({ height: `${Math.max(6, h.value * 100)}%` }));
+  const style = useAnimatedStyle(() => ({ height: `${Math.max(6, h.get() * 100)}%` }));
   return (
     <View style={styles.barColumn}>
       <Text style={styles.barValue}>{label}</Text>
@@ -30,9 +30,9 @@ function Bar({ value, max, index, label }: { value: number; max: number; index: 
 function ProgressBar({ progress }: { progress: number }) {
   const w = useSharedValue(0);
   useEffect(() => {
-    w.value = withDelay(200, withSpring(progress, { damping: 16, stiffness: 90 }));
+    w.set(withDelay(200, withSpring(progress, { damping: 16, stiffness: 90 })));
   }, [w, progress]);
-  const style = useAnimatedStyle(() => ({ width: `${Math.max(4, w.value * 100)}%` }));
+  const style = useAnimatedStyle(() => ({ width: `${Math.max(4, w.get() * 100)}%` }));
   return (
     <View style={styles.progressTrack}>
       <Animated.View style={[styles.progressFill, style]} />
@@ -69,7 +69,7 @@ export default function InsightsScreen() {
           <Body>{t('extra.level', { level: number.format(growth.level), stage: t(`stage.${growth.stage}`) })}</Body>
           <ProgressBar progress={growth.progress} />
           <Body soft>
-            {growth.nextStage ? t('insights.growthNext', { n: number.format(growth.cyclesToNext), stage: t(`stage.${growth.nextStage}`) }) : t('insights.growthMax')}
+            {growth.nextStage ? t('insights.growthNext', { count: growth.cyclesToNext, n: number.format(growth.cyclesToNext), stage: t(`stage.${growth.nextStage}`) }) : t('insights.growthMax')}
           </Body>
         </View>
       </Card>
@@ -77,8 +77,8 @@ export default function InsightsScreen() {
       <View style={styles.stats}>
         {[
           [t('insights.cycles'), number.format(lengths.length)],
-          [t('insights.avgCycle'), lengths.length ? t('insights.daysValue', { n: number.format(p?.cycleLength ?? 0) }) : '–'],
-          [t('insights.avgPeriod'), p ? t('insights.daysValue', { n: number.format(p.periodLength) }) : '–'],
+          [t('insights.avgCycle'), lengths.length ? t('insights.daysValue', { count: p?.cycleLength ?? 0, n: number.format(p?.cycleLength ?? 0) }) : '–'],
+          [t('insights.avgPeriod'), p ? t('insights.daysValue', { count: p.periodLength, n: number.format(p.periodLength) }) : '–'],
         ].map(([label, value], i) => (
           <Card key={label} index={1 + i} style={styles.stat}>
             <Text style={styles.statValue}>{value}</Text>

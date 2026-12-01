@@ -1,5 +1,6 @@
+import * as LocalAuthentication from 'expo-local-authentication';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -11,10 +12,25 @@ import { LANGUAGES } from '@/i18n';
 import { MASCOT_IDS, MASCOTS } from '@/lib/mascots';
 
 export default function SettingsScreen() {
-  const { profile, language, setLanguage, setProfile, settings, updateSettings, wipe } = useStore();
+  const { profile, language, setLanguage, setProfile, settings, updateSettings, setUnlocked, wipe } = useStore();
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
+  const mascotRow = useRef<ComponentRef<typeof ScrollView>>(null);
   if (!profile) return null;
+
+  // Ask for Face ID once before turning the lock on, so she knows it works
+  // on this phone and can't lock herself out by accident.
+  const toggleLock = (on: boolean) => {
+    if (!on) return updateSettings({ appLock: false });
+    LocalAuthentication.authenticateAsync()
+      .then((r) => {
+        if (!r.success) return;
+        // She just passed Face ID, so this session stays open.
+        setUnlocked(true);
+        updateSettings({ appLock: true });
+      })
+      .catch(() => {});
+  };
 
   return (
     <Screen tint={MASCOTS[profile.mascot].tint}>
@@ -22,7 +38,13 @@ export default function SettingsScreen() {
 
       <Label>{t('settings.mascot')}</Label>
       <Card index={0}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.mascots}>
+        <ScrollView
+          ref={mascotRow}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.mascots}
+          // Bring her current mascot into view when the screen opens.
+          onContentSizeChange={() => mascotRow.current?.scrollTo({ x: Math.max(0, MASCOT_IDS.indexOf(profile.mascot) - 1) * 100, animated: false })}>
           {MASCOT_IDS.map((m) => {
             const on = profile.mascot === m;
             return (
@@ -48,7 +70,7 @@ export default function SettingsScreen() {
       <Label>{t('settings.privacyTitle')}</Label>
       <Card index={2}>
         <Body>{t('settings.privacyBody')}</Body>
-        {Platform.OS !== 'web' && <ToggleRow label={t('lock.title')} hint={t('lock.hint')} value={settings.appLock} onChange={(v) => updateSettings({ appLock: v })} />}
+        {Platform.OS !== 'web' && <ToggleRow label={t('lock.title')} hint={t('lock.hint')} value={settings.appLock} onChange={toggleLock} />}
       </Card>
 
       <Label>{t('settings.about')}</Label>

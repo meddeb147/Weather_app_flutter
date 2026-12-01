@@ -22,30 +22,31 @@ export function CycleRing({ prediction, size = 280, children }: { prediction: Pr
 
   const angle = useSharedValue(0);
   useEffect(() => {
-    angle.value = withDelay(250, withSpring(targetAngle, { damping: 16, stiffness: 60 }));
+    angle.set(withDelay(250, withSpring(targetAngle, { damping: 16, stiffness: 60 })));
   }, [angle, targetAngle]);
-  const markerStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.value}deg` }] }));
+  const markerStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.get()}deg` }] }));
 
-  let offset = 0;
+  // Where each arc starts along the circle, worked out before rendering.
+  const arcs = segments.map((seg, i) => {
+    const before = segments.slice(0, i).reduce((sum, x) => sum + x.days, 0);
+    return { ...seg, start: (before / total) * c, length: (seg.days / total) * c };
+  });
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center', direction: 'ltr' }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke="#FFFFFF" strokeOpacity={0.7} strokeWidth={STROKE} fill="none" />
-        {segments.map((s) => {
-          const length = (s.days / total) * c;
-          const start = offset;
-          offset += length;
+        {arcs.map(({ phase, start, length }) => {
           return (
             <Circle
-              key={s.phase}
+              key={phase}
               cx={size / 2}
               cy={size / 2}
               r={r}
-              stroke={PHASE_COLORS[s.phase]}
+              stroke={PHASE_COLORS[phase]}
               strokeWidth={STROKE}
               strokeLinecap="round"
               fill="none"
-              opacity={prediction?.phase === s.phase ? 1 : 0.45}
+              opacity={prediction?.phase === phase ? 1 : 0.45}
               strokeDasharray={`${Math.max(1, length - GAP - STROKE)} ${c}`}
               strokeDashoffset={-(start + (GAP + STROKE) / 2)}
               transform={`rotate(-90 ${size / 2} ${size / 2})`}

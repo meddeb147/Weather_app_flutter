@@ -31,6 +31,9 @@ interface Store extends AppData {
   cycleInputs: CycleInputs;
   prediction: Prediction | null;
   growth: Growth;
+  /** In memory only: true once she has passed Face ID since the app came to the front. */
+  unlocked: boolean;
+  setUnlocked(unlocked: boolean): void;
   /** True when she said she is fine today: the mascot shows a happy face. */
   fineToday: boolean;
   /** The period that contains `date`, if any. */
@@ -57,6 +60,7 @@ export function emptyLog(date: ISODate): DailyLog {
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData>(EMPTY_DATA);
   const [ready, setReady] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
   const now = today();
 
   useEffect(() => {
@@ -92,6 +96,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return {
       ...data,
       ready,
+      unlocked,
+      setUnlocked,
       today: now,
       cycleInputs,
       prediction,
@@ -136,7 +142,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .catch(console.warn);
       },
     };
-  }, [data, ready, now]);
+  }, [data, ready, unlocked, now]);
 
   return <StoreContext value={store}>{children}</StoreContext>;
 }

@@ -233,7 +233,7 @@ export function Mascot({ mascot, phase, mood, size = 180, bounceKey = 0, still =
 
   useEffect(() => {
     if (still) return;
-    idle.value = withRepeat(withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.sin) }), -1, true);
+    idle.set(withRepeat(withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.sin) }), -1, true));
     let open: ReturnType<typeof setTimeout>;
     const timer = setInterval(() => {
       setBlink(true);
@@ -246,13 +246,13 @@ export function Mascot({ mascot, phase, mood, size = 180, bounceKey = 0, still =
   }, [idle, still]);
 
   useEffect(() => {
-    if (bounceKey > 0) bounce.value = withSequence(withSpring(1.14, { damping: 6, stiffness: 260 }), withSpring(1, { damping: 8, stiffness: 180 }));
+    if (bounceKey > 0) bounce.set(withSequence(withSpring(1.14, { damping: 6, stiffness: 260 }), withSpring(1, { damping: 8, stiffness: 180 })));
   }, [bounceKey, bounce]);
 
   const style = useAnimatedStyle(() => ({
     transform: [
-      { translateY: interpolate(idle.value, [0, 1], [size * 0.012, -size * 0.022]) },
-      { scale: bounce.value * interpolate(idle.value, [0, 1], [1, 1.025]) },
+      { translateY: interpolate(idle.get(), [0, 1], [size * 0.012, -size * 0.022]) },
+      { scale: bounce.get() * interpolate(idle.get(), [0, 1], [1, 1.025]) },
     ],
   }));
 

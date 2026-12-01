@@ -11,30 +11,30 @@ const PARTICLES = [
   { x: 96, delay: 220, size: 30 },
 ];
 
-function Particle({ emoji, x, delay, size, trigger }: { emoji: string; x: number; delay: number; size: number; trigger: number }) {
+function Particle({ emoji, x, delay, size, trigger, rise }: { emoji: string; x: number; delay: number; size: number; trigger: number; rise: number }) {
   const t = useSharedValue(0);
   useEffect(() => {
     if (trigger === 0) return;
-    t.value = 0;
-    t.value = withDelay(delay, withTiming(1, { duration: 1300, easing: Easing.out(Easing.quad) }));
+    t.set(0);
+    t.set(withDelay(delay, withTiming(1, { duration: 1300, easing: Easing.out(Easing.quad) })));
   }, [trigger, delay, t]);
   const style = useAnimatedStyle(() => ({
-    opacity: interpolate(t.value, [0, 0.1, 0.75, 1], [0, 1, 1, 0]),
+    opacity: interpolate(t.get(), [0, 0.1, 0.75, 1], [0, 1, 1, 0]),
     transform: [
-      { translateX: x + interpolate(t.value, [0, 1], [0, x * 0.25]) },
-      { translateY: interpolate(t.value, [0, 1], [40, -150]) },
-      { scale: interpolate(t.value, [0, 0.2, 1], [0.4, 1.1, 0.9]) },
+      { translateX: x + interpolate(t.get(), [0, 1], [0, x * 0.25]) },
+      { translateY: interpolate(t.get(), [0, 1], [rise * 0.25, -rise]) },
+      { scale: interpolate(t.get(), [0, 0.2, 1], [0.4, 1.1, 0.9]) },
     ],
   }));
   return <Animated.Text style={[styles.particle, { fontSize: size }, style]}>{emoji}</Animated.Text>;
 }
 
-/** Emoji that float up and fade: a gift arriving, a reveal, a small celebration. */
-export function Burst({ emoji, trigger }: { emoji: string; trigger: number }) {
+/** Emoji that float up and fade: a gift arriving, a reveal, a small celebration. `rise` is how far they float, in points. */
+export function Burst({ emoji, trigger, rise = 150 }: { emoji: string; trigger: number; rise?: number }) {
   return (
     <View style={styles.layer} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {PARTICLES.map((p, i) => (
-        <Particle key={i} emoji={emoji} trigger={trigger} {...p} />
+        <Particle key={i} emoji={emoji} trigger={trigger} rise={rise} {...p} />
       ))}
     </View>
   );

@@ -9,9 +9,9 @@ import {
 import * as LocalAuthentication from 'expo-local-authentication';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { I18nManager, Platform, View } from 'react-native';
+import { AppState, I18nManager, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Mascot } from '@/components/mascot';
@@ -41,9 +41,8 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
 }
 
 function Shell() {
-  const { ready, language, settings } = useStore();
+  const { ready, language, settings, unlocked, setUnlocked } = useStore();
   const { i18n } = useTranslation();
-  const [unlocked, setUnlocked] = useState(false);
   const [fontsLoaded] = useFonts({
     BalooBhaijaan2_400Regular,
     BalooBhaijaan2_500Medium,
@@ -66,7 +65,18 @@ function Shell() {
     }
   }, [active, rtl, i18n]);
 
-  const locked = settings.appLock && Platform.OS !== 'web' && !unlocked;
+  const lockOn = settings.appLock && Platform.OS !== 'web';
+
+  // Lock again whenever the app goes to the background.
+  useEffect(() => {
+    if (!lockOn) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background') setUnlocked(false);
+    });
+    return () => sub.remove();
+  }, [lockOn, setUnlocked]);
+
+  const locked = lockOn && !unlocked;
 
   return (
     <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: colors.background }}>

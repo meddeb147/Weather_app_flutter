@@ -50,7 +50,7 @@ export default function TogetherScreen() {
       <Card index={1}>
         <View style={styles.giftStage}>
           <Mascot mascot={profile.mascot} phase={p?.phase} mood={gift.n > 0 ? 'love' : fineToday ? 'happy' : undefined} size={150} bounceKey={gift.n} />
-          <Burst emoji={GIFT_EMOJI[gift.kind]} trigger={gift.n} />
+          <Burst emoji={GIFT_EMOJI[gift.kind]} trigger={gift.n} rise={70} />
         </View>
         <View style={styles.giftRow}>
           {GIFTS.map((g) => (
@@ -61,7 +61,7 @@ export default function TogetherScreen() {
           ))}
         </View>
         <Body soft style={styles.center}>
-          ♥ {t('together.love', { count: settings.lovePoints })} · {t('together.giftsHint')}
+          ♥ {t('together.love', { count: settings.lovePoints, n: new Intl.NumberFormat(i18n.language).format(settings.lovePoints) })} · {t('together.giftsHint')}
         </Body>
       </Card>
 

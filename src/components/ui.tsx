@@ -74,7 +74,7 @@ export function Squish({
   haptic?: 'tick' | 'tap' | 'none';
 }) {
   const scale = useSharedValue(1);
-  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   return (
     <Pressable
       accessibilityRole="button"
@@ -82,10 +82,10 @@ export function Squish({
       accessibilityState={{ disabled, selected }}
       disabled={disabled}
       onPressIn={() => {
-        scale.value = withSpring(0.94, SPRING);
+        scale.set(withSpring(0.94, SPRING));
       }}
       onPressOut={() => {
-        scale.value = withSpring(1, SPRING);
+        scale.set(withSpring(1, SPRING));
       }}
       onPress={() => {
         if (haptic === 'tick') tick();
